@@ -1,0 +1,33 @@
+# Audio and derived data — large, personal, regenerable from data/raw
+data/raw/
+data/_pending/
+data/clips/
+data/*.jsonl
+data/script*.md
+data/_raw_original/
+data/_old/
+data/_v2/
+data/whisper_cache/
+data/*.bak
+
+# Model weights and adapters
+models/
+checkpoints/
+
+# Rendered comparison audio
+eval/
+
+# Upstream repo, cloned not vendored
+VoxCPM/
+
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.cache/
+
+# ZONOS3 runtime, cloned by install.sh
+ZONOS3/
+
+# Your voice (keep it in your own repo; see README)
+voices/

@@ -1,0 +1,11 @@
+# Dataset pipeline only. torch is installed separately and platform-specifically:
+#   Windows + RX 7800 XT -> ROCm wheels, ROCm 7.2.1 wheels from repo.radeon.com
+#   rented NVIDIA box     -> use a preinstalled PyTorch/CUDA template
+#   Mac (inference only)  -> plain `pip install torch` works via MPS
+# Installing torch from here would stomp whichever build you actually need.
+
+faster-whisper>=1.0.0
+av<19            # PyAV 19 breaks faster-whisper 1.2.1 (av.open lost metadata_errors)
+soundfile>=0.12.1
+numpy>=1.24
+PyYAML>=6.0

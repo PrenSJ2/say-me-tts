@@ -1,0 +1,259 @@
+# Recording set 2: every line unique, and none shared with set 1 (make_recording_script.py's
+# built-in pools). Set 1 had only 87 distinct sentences cycled to 380 lines, which starved
+# the model of variety. Numbers are mostly written as words so the transcript matches what
+# is said. Sections start with "## ". Lines starting with "#" are comments.
+
+## Everyday conversation
+
+Morning! Did you manage to get any sleep last night?
+I'm running about ten minutes late, so start without me.
+Can you send me the link again? I think I deleted the email.
+We should probably grab lunch before the afternoon gets away from us.
+I've been meaning to ask you about that for a while now.
+It's raining again, so I'm going to work from home today.
+That sounds great, let's lock it in for next Wednesday.
+I'll be honest, I completely forgot it was your birthday.
+Just give me a shout when you're ready to head off.
+The trains are a nightmare this week, so plan for delays.
+Have you tried turning it off and back on again?
+I'll grab the coffees if you find us somewhere to sit.
+No worries at all, these things happen.
+I think the shop closes at six on a Sunday.
+Could you keep an eye on my bag for a second?
+I'm just going to nip out and get some milk.
+We've got loads of leftovers, so nobody needs to cook tonight.
+I didn't realise it was so late, I should get going.
+Let me know if you need a hand with anything.
+The parking around here is absolutely impossible on weekends.
+I've put the kettle on, do you want a tea?
+Sorry, my internet keeps cutting out, can you hear me now?
+I'll forward you the details as soon as I get them.
+It's been ages since we last caught up properly.
+To be honest, I'd rather just stay in and watch a film.
+Do you reckon we need to book a table, or can we just turn up?
+I've left my charger at home again, typical.
+Shall we take the scenic route back?
+I think the dog wants to go out, he's been sitting by the door for ages.
+Thanks for waiting, I got stuck behind a tractor.
+That's the third time this week the printer's jammed.
+Can we push the call back half an hour?
+I'm not really hungry yet, maybe in a bit.
+You'll never guess who I bumped into at the station.
+I'll text you when I'm outside.
+It's a bit chilly, you might want a jacket.
+The new place on the high street does a brilliant breakfast.
+I've got a dentist appointment first thing tomorrow.
+We ran out of time, so we'll pick it up again next week.
+Sorry, that came out wrong, let me try again.
+I've just seen your message, give me a minute.
+That was a lot more expensive than I expected.
+It's on the second shelf, behind the cereal.
+Could you turn the music down a little?
+My phone's on two percent, so I'll be quick.
+We're going to need a bigger table.
+I think I've finally got the hang of it.
+Nobody told me the meeting had been cancelled.
+Let's not overthink it, we can always change it later.
+It's a short walk from here, maybe ten minutes.
+I'm completely shattered, it's been a long day.
+Can you remind me what we agreed on last time?
+Pop it in the group chat so everyone sees it.
+I've already eaten, but I'll keep you company.
+The heating's broken again, so it's freezing in here.
+It's not ideal, but it'll do for now.
+Do you mind if I open a window?
+I'd love to, but I've already got plans on Saturday.
+Hold on, I'll put you on speaker.
+I'm still waiting for them to get back to me.
+We should leave early to beat the traffic.
+That reminds me, I owe you a fiver.
+I'll believe it when I see it.
+Honestly, it's easier if I just show you.
+Have a safe trip, and let me know when you land.
+Fair enough, I hadn't looked at it that way.
+I'm off on holiday next week, so it'll have to wait.
+Is it just me, or is it really warm in here?
+Let me grab a pen and I'll write that down.
+I'm happy either way, you choose.
+We had a bit of a disaster with the oven last night.
+It's probably nothing, but I thought you should know.
+Remind me never to order the spicy one again.
+I'll swing by after work and pick it up.
+You've got a bit of something on your sleeve.
+It looks like it's going to clear up this afternoon.
+I'm going to need a minute to process that.
+That's exactly what I was going to say.
+Shall I make a start on the washing up?
+Right, that's me done for the day.
+
+## Longer thoughts
+
+When I first moved here, I didn't know anyone, so I spent most weekends just walking around and getting lost.
+The problem isn't that we don't have enough data, it's that nobody has time to look at what we've already got.
+If you leave now, you'll probably miss the worst of the traffic, but take the back roads just in case.
+I spent the whole morning trying to fix it, and in the end it was a single missing comma.
+We used to go camping every summer, and my dad would always insist on cooking everything over the fire.
+The thing about learning an instrument is that the first few months are miserable, and then suddenly it clicks.
+Before you make a decision, it's worth talking to someone who's actually done it before.
+I think the best part of the trip was the last evening, when we just sat by the harbour and watched the boats come in.
+It took three attempts and a lot of swearing, but the shelf is finally on the wall and it's even level.
+What surprised me most was how quiet it was once you got away from the main road.
+My grandmother had a garden full of roses, and she knew the name of every single one of them.
+If we can get the first version out by the end of the month, we'll have time to fix things properly afterwards.
+I didn't think I'd enjoy running, but once you get past the first couple of miles it's actually quite relaxing.
+The museum was packed, so we skipped the main exhibition and spent an hour in the room full of old maps.
+Every time I think I've finished clearing out the garage, I find another box of things I'd completely forgotten about.
+It's one of those books that you can't put down, even though you know exactly how it's going to end.
+When the power went out, we lit a few candles and played cards until well after midnight.
+I've been trying to cook something new every week, and so far only one of them has been a total disaster.
+The hardest part of the job isn't the technical work, it's explaining it to people who don't have the time to listen.
+We got to the top just as the clouds lifted, and you could see all the way across the valley to the sea.
+If you'd asked me five years ago where I'd be now, I would never have guessed this.
+The café on the corner has been there for forty years, and the same man has been making the coffee the whole time.
+I kept meaning to call her back, and then a week went by, and then it felt too awkward to call at all.
+It's funny how the smallest things, like the smell of cut grass, can take you straight back to being a kid.
+The forecast said sunshine all weekend, so of course it poured down the moment we arrived.
+We spent most of the evening arguing about whether a hot dog counts as a sandwich.
+I'd recommend getting there early, because by lunchtime the queue goes right around the building.
+The train was so delayed that by the time we arrived, the concert had already started.
+She had a way of explaining things that made even the most complicated ideas feel simple.
+Once you've seen how it's made, you'll never look at a loaf of bread the same way again.
+We'd planned the whole route in advance, but in the end we just followed the signs and hoped for the best.
+I think people underestimate how much difference a good night's sleep makes to everything else.
+By the time we'd finished painting the hallway, we'd both decided we hated the colour.
+There's a little bookshop near the station that always has exactly the book you didn't know you wanted.
+I used to think I was terrible at maths, until someone explained it to me in a way that actually made sense.
+The neighbours have been building an extension for about two years now, and it still isn't finished.
+It was the kind of storm where the whole house shakes, and you lie awake listening to the wind.
+After a while you stop noticing the noise of the city, until you go somewhere completely silent.
+The plan was to be home by nine, but one thing led to another and we didn't get back until two.
+I always take far too many photos on holiday, and then never look at any of them again.
+If there's one thing I've learned, it's that everything takes twice as long as you think it will.
+We found an old photo album in the loft, full of pictures of people nobody could name.
+The bus driver waited for us even though we were clearly running, which honestly made my day.
+It's not the most exciting job in the world, but the people are lovely and it pays the bills.
+There's something really satisfying about finishing a jigsaw puzzle, even if you never do another one.
+
+## Questions and reactions
+
+Hang on, are you sure that's the right address?
+Wait, since when has that been a thing?
+How on earth did you manage that?
+Why didn't anyone tell me sooner?
+Is that seriously the time already?
+Did you actually read the instructions, or just guess?
+What do you mean it's sold out?
+Who left the back door wide open?
+Can you believe it's nearly the end of the year?
+Where did you even find that?
+Really? That's brilliant news!
+Oh no, that's awful. Is everyone alright?
+You're joking. Tell me you're joking.
+Ha! I knew it. I absolutely knew it.
+Wow. I genuinely did not see that coming.
+Oh, come on, that's not fair at all.
+Well done, seriously, that's a huge achievement.
+Ugh, not again. I only fixed that yesterday.
+Hmm, I'm not convinced, but go on.
+Brilliant! That's exactly what we needed.
+Oh, for goodness' sake, it's locked.
+Yes! Finally! It actually works!
+Oh dear. That's not going to end well.
+Hold on a second, that doesn't add up.
+Are we nearly there yet?
+What would you do if you won the lottery tomorrow?
+Do you think it'll still be open by the time we get there?
+Have you ever been somewhere that just felt like home straight away?
+Which one do you prefer, the blue or the green?
+Would you rather be too hot or too cold?
+How long have you been waiting?
+Is there anything I can do to help?
+Shall we just call it a day?
+What was the name of that place we went to last summer?
+Could it possibly get any worse?
+That's incredible. How long did it take you?
+Oh, I love that. Where did you get it?
+No way. You've got to be kidding me.
+Seriously, though, thank you. I mean it.
+Honestly, I'm a bit disappointed, if I'm being truthful.
+Oh, that's such a relief.
+Hang on, let me think about that for a second.
+Sorry, did you say Tuesday or Thursday?
+Is it supposed to be making that noise?
+Right, who's hungry?
+
+## Varied sounds
+
+The quick brown fox jumps over the lazy dog.
+A thick fog rolled slowly over the frozen marsh.
+She sells seashells by the seashore on sunny Saturdays.
+The judge gave a measured verdict after a long pause.
+Six thick thistle sticks lay in the shallow ditch.
+The church bells chimed through the cold, clear air.
+A shy young owl perched on the edge of the roof.
+The cheerful chef chopped cherries with a sharp knife.
+Fresh bread and strong cheese make a perfect supper.
+The yacht drifted lazily through the azure water.
+A lone wolf howled beneath the pale yellow moon.
+He measured the treasure with a worn leather rule.
+The vivid violet flowers wilted in the heat.
+Thunder rumbled ominously over the distant hills.
+The zebra grazed beside the jagged rocks.
+Smooth jazz drifted from the open window below.
+A sudden gust whipped the washing off the line.
+The puzzled pupil stared blankly at the whiteboard.
+The thirsty horse drank deeply from the trough.
+Crisp autumn leaves crunched under our boots.
+Big black bugs bleed blue black blood.
+The clever crow cracked the walnut on the kerb.
+A gentle breeze stirred the long wheat in the field.
+The ancient oak creaked in the evening wind.
+Bright orange sparks flew up from the bonfire.
+The baker's boy brought back a bag of buns.
+Queues of quiet tourists waited by the queen's gate.
+Wet weather wears away the old wooden fence.
+The genie granted three rather unusual wishes.
+Grey squirrels scurried up the slippery branches.
+The pleasure of the journey outweighed the destination.
+The usual sound of the city faded into a hum.
+A huge whale breached just beyond the harbour wall.
+Thousands of starlings swirled above the pier at dusk.
+The glossy magazine lay unread on the coffee table.
+Our neighbour's noisy parrot mimics the doorbell.
+The rough rope burned the sailor's hands.
+Quietly, the cat crept along the garden wall.
+The jewellery shimmered under the shop's bright lights.
+Choir voices echoed through the vaulted ceiling.
+The ferry left the island at precisely noon.
+A swarm of bees hovered above the lavender.
+Pale moonlight spilled across the bedroom floor.
+The old vicar cycled slowly to the village hall.
+Sharp frost glittered on every blade of grass.
+The kayak capsized near the mouth of the estuary.
+Strawberries and cream are a summer tradition.
+The fog horn sounded twice across the bay.
+Whose woolly hat is this on the hallway floor?
+The lighthouse beam swept steadily across the waves.
+
+## Numbers and names, spoken as you'd say them
+
+The train leaves at quarter past seven from platform nine.
+I paid about thirty quid for it, which felt like a bargain.
+The flat's on the fourth floor, and there's no lift.
+We'll need at least a dozen chairs, maybe fifteen to be safe.
+My sister's turning forty next month.
+It's roughly two hundred miles, so about four hours with stops.
+The code is seven, three, nine, one, then the hash key.
+The match kicks off at half past three on Saturday.
+I've read that book three times now, and it gets better every time.
+The house was built in eighteen sixty-two.
+It's twenty past eleven and I still haven't had breakfast.
+We need two litres of milk, a dozen eggs, and some bread.
+The temperature dropped to minus five overnight.
+She ran the marathon in just under four hours.
+Turn left at the second roundabout, then it's the third house on the right.
+The bill came to eighty-four pounds fifty between the four of us.
+Room one hundred and twelve is at the end of the corridor.
+I've got about half an hour before my next call.
+The population is just over two million.
+It costs nine ninety-nine a month, but the first month is free.

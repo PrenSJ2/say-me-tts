@@ -1,0 +1,52 @@
+# VoxCPM1.5 LoRA — the comfortable-fit fallback for 16 GB
+#
+# 0.8B instead of 2B. Fits your card with room to spare, iterates much faster, and is the
+# more battle-tested fine-tuning path (VoxCPM2's LoRA is newer and has at least one open
+# quality report). Tradeoffs vs VoxCPM2: 44.1 kHz instead of 48 kHz, English/Chinese only,
+# and a slightly lower zero-shot ceiling.
+#
+# Reach for this if VoxCPM2 OOMs after you've exhausted the knobs in lora-local16.yaml,
+# or if you want a fast sanity check that your dataset is good before committing to a
+# longer 2B run.
+#
+#   huggingface-cli download openbmb/VoxCPM1.5 --local-dir models/VoxCPM1.5
+
+pretrained_path: models/VoxCPM1.5
+train_manifest: data/train.jsonl
+val_manifest: data/val.jsonl
+
+sample_rate: 16000
+out_sample_rate: 44100                   # 1.5 outputs 44.1k, not 48k
+
+batch_size: 2
+grad_accum_steps: 8                      # effective batch = 16
+max_batch_tokens: 8192
+num_workers: 2
+
+num_iters: 66
+max_steps: 66
+warmup_steps: 6
+
+log_interval: 5
+valid_interval: 10
+save_interval: 10
+
+learning_rate: 1.0e-4
+weight_decay: 0.01
+max_grad_norm: 1.0                       # trainer default is 0.0 = DISABLED; upstream sets 1.0
+
+
+save_path: checkpoints/lora-v15
+tensorboard: checkpoints/lora-v15/logs
+
+lambdas:
+  loss/diff: 1.0
+  loss/stop: 1.0
+
+lora:
+  enable_lm: true
+  enable_dit: true
+  enable_proj: false
+  r: 32
+  alpha: 32
+  dropout: 0.0

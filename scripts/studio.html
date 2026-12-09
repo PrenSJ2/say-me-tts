@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>say-me-tts studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #111214; --panel: #191a1d; --line: #2a2c31; --text: #e9e7e2; --dim: #8b8d93;
+    --accent: #e8b04a; --rec: #e5484d; --ok: #46a758; --warn: #e8b04a;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }
+  button, select { font: inherit; color: inherit; }
+  button { background: #24262b; border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 14px; cursor: pointer; }
+  button:hover:not(:disabled) { background: #2d3036; }
+  button:disabled { opacity: .4; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #1a1406; font-weight: 600; }
+  button.primary:hover:not(:disabled) { background: #f0bf60; }
+  button.danger { background: var(--rec); border-color: var(--rec); color: white; font-weight: 600; }
+  kbd { font: 11px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 4px; padding: 0 4px; color: var(--dim); }
+  select { background: #24262b; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+
+  .app { display: grid; grid-template-columns: 280px 1fr; grid-template-rows: auto 1fr auto;
+    height: 100vh; }
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px;
+    padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .02em; }
+  header h1 span { color: var(--dim); font-weight: 400; }
+  .spacer { flex: 1; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { background: transparent; border-color: transparent; color: var(--dim); }
+  .tabs button.active { background: #24262b; border-color: var(--line); color: var(--text); }
+
+  .meter { width: 200px; height: 10px; background: #0b0c0d; border-radius: 5px; position: relative;
+    overflow: hidden; border: 1px solid var(--line); }
+  .meter i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--ok); transition: width 60ms linear; }
+  .meter b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); opacity: .8; }
+  .meter .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: #fff3; }
+  .meter-label { font: 12px var(--mono); color: var(--dim); width: 64px; text-align: right; }
+
+  aside { grid-row: 2 / 4; border-right: 1px solid var(--line); overflow-y: auto; padding: 16px 12px; background: var(--panel); }
+  .progress { padding: 4px 8px 16px; }
+  .progress .big { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .progress .big span { font-size: 14px; color: var(--dim); font-weight: 400; }
+  .bar { height: 6px; background: #0b0c0d; border-radius: 3px; overflow: hidden; margin-top: 8px; position: relative; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .bar .target { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ok); }
+  .progress small { color: var(--dim); font-size: 12px; }
+  .take { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    background: transparent; border: 1px solid transparent; padding: 8px; border-radius: 8px; }
+  .take.active { background: #24262b; border-color: var(--line); }
+  .take .dot { width: 8px; height: 8px; border-radius: 50%; background: #3a3c42; flex: none; }
+  .take.done .dot { background: var(--ok); }
+  .take.pending .dot { background: var(--warn); }
+  .take .meta { color: var(--dim); font-size: 12px; margin-left: auto; font-variant-numeric: tabular-nums; }
+  .check-btn { width: 100%; margin-bottom: 12px; }
+
+  main { overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+  .prompter { flex: 1; overflow-y: auto; padding: 32px 10% 40vh; scroll-behavior: smooth; }
+  .prompter .hint { color: var(--dim); font-size: 13px; margin-bottom: 24px; }
+  .line { display: flex; gap: 18px; padding: 10px 14px; border-radius: 10px; font-size: 22px;
+    line-height: 1.4; color: #6c6e74; cursor: pointer; transition: color .15s, background .15s; }
+  .line .n { font: 13px/2.3 var(--mono); color: #4a4c52; width: 32px; flex: none; text-align: right; }
+  .line.cur { color: var(--text); background: #1c1d21; font-size: 26px; }
+  .line.cur .n { color: var(--accent); }
+  .line.past { color: #4c4e54; }
+
+  footer { grid-column: 2; border-top: 1px solid var(--line); background: var(--panel);
+    padding: 14px 20px; display: flex; align-items: center; gap: 14px; min-height: 72px; }
+  .recbtn { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-weight: 600; }
+  .recbtn .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--rec); }
+  .recbtn.on { background: var(--rec); border-color: var(--rec); color: white; }
+  .recbtn.on .dot { background: white; border-radius: 2px; }
+  .timer { font: 20px var(--mono); font-variant-numeric: tabular-nums; min-width: 72px; }
+  .timer.live { color: var(--rec); }
+  .keys { color: var(--dim); font-size: 12px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .review { flex: 1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .stats { display: flex; gap: 16px; font: 13px var(--mono); }
+  .stats span { color: var(--dim); }
+  .msgs { font-size: 13px; }
+  .msgs .error { color: var(--rec); } .msgs .warn { color: var(--warn); } .msgs .good { color: var(--ok); }
+  audio { height: 32px; }
+
+  .pipeline { flex: 1; display: flex; flex-direction: column; padding: 24px 32px; gap: 16px; min-height: 0; }
+  .pipeline p { color: var(--dim); margin: 0; max-width: 70ch; }
+  .pipeline .row { display: flex; gap: 10px; align-items: center; }
+  pre.log { flex: 1; overflow: auto; margin: 0; background: #0b0c0d; border: 1px solid var(--line);
+    border-radius: 10px; padding: 14px; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; color: #c9c7c2; }
+
+  .toast { position: fixed; bottom: 92px; right: 20px; background: #2a1517; border: 1px solid var(--rec);
+    color: #ffd4d5; padding: 10px 14px; border-radius: 8px; max-width: 480px; display: none; font-size: 13px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>say-me-tts <span>studio</span> <span id="script-name"></span></h1>
+    <div class="tabs">
+      <button id="tab-record" class="active">Record</button>
+      <button id="tab-pipeline">Prepare &amp; validate</button>
+    </div>
+    <div class="spacer"></div>
+    <select id="device" title="Microphone"></select>
+    <button id="refresh-devices" title="Re-scan microphones (e.g. after waking your iPhone)">↻</button>
+    <div class="meter" title="Live input level. Aim for peaks around the white mark (-6 dBFS); red means clipping.">
+      <span class="tick" style="left:75%"></span><i id="meter-fill"></i><b id="meter-peak"></b>
+    </div>
+    <div class="meter-label" id="meter-db">—</div>
+  </header>
+
+  <aside>
+    <div class="progress">
+      <div class="big" id="total">0.0 <span>/ 35 min</span></div>
+      <div class="bar"><i id="total-bar" style="width:0"></i><span class="target" style="left:85.7%" title="30 min minimum"></span></div>
+      <small id="total-note">Target 30–60 min. Break every 10–15 min.</small>
+    </div>
+    <button class="check-btn" id="check-btn">🎙 Mic check</button>
+    <div id="takes"></div>
+  </aside>
+
+  <main id="view-record">
+    <div class="prompter" id="prompter"></div>
+  </main>
+
+  <main id="view-pipeline" class="hidden">
+    <div class="pipeline">
+      <p>Once you have 30+ minutes kept, cut the takes into clips and transcribe them (Whisper,
+        takes a while the first time while the model downloads), then QC the result. Fix every
+        <b>error</b> before training.</p>
+      <div class="row">
+        <button class="primary" id="run-prepare">1. Prepare dataset</button>
+        <button id="run-validate">2. Validate</button>
+        <span id="job-status" class="keys"></span>
+      </div>
+      <pre class="log" id="log">No job run yet.</pre>
+    </div>
+  </main>
+
+  <footer id="footer">
+    <button class="recbtn" id="rec-btn"><span class="dot"></span><span id="rec-label">Record</span></button>
+    <div class="timer" id="timer">0:00</div>
+    <div class="review hidden" id="review">
+      <div class="stats" id="stats"></div>
+      <div class="msgs" id="msgs"></div>
+      <audio id="player" controls preload="none"></audio>
+      <div class="spacer"></div>
+      <button id="redo-btn">Redo <kbd>X</kbd></button>
+      <button class="primary" id="keep-btn">Keep <kbd>K</kbd></button>
+    </div>
+    <div class="keys" id="keys">
+      <span><kbd>R</kbd> record / stop</span>
+      <span><kbd>Space</kbd> <kbd>↓</kbd> next line</span>
+      <span><kbd>↑</kbd> previous</span>
+      <span>Fumbled? Pause 2 s, reread the whole line.</span>
+    </div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CHECK_TEXT = [
+  "The birch canoe slid on the smooth planks.",
+  "Four hours of steady work faced us.",
+  "It's easy to tell the depth of a well.",
+];
+const $ = id => document.getElementById(id);
+let S = null;              // last /api/state
+let sel = "check";         // "check" or take index (number)
+let cur = 0;               // highlighted line
+let review = null;         // {target, summary} after stopping
+let busy = false;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} :
+    { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 7000);
+}
+const fmtMin = s => (s / 60).toFixed(1);
+const fmtClock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+// ---------------------------------------------------------------- state + render
+async function refresh() {
+  S = await api("/api/state");
+  if (sel === "check" && !refresh.chose) {
+    // first load: jump to the first unrecorded take if a mic check obviously happened before
+    refresh.chose = true;
+    const next = S.takes.find(t => !t.kept);
+    if (S.takes.some(t => t.kept) && next) sel = next.index;
+  }
+  renderSidebar(); renderPrompter(); renderFooter();
+}
+
+function renderSidebar() {
+  const total = S.total_sec;
+  const target = S.target_min || 35;
+  $("script-name").textContent = S.script ? `· ${S.script}` : "";
+  $("total").innerHTML = `${fmtMin(total)} <span>/ ${target} min</span>`;
+  $("total-bar").style.width = Math.min(100, total / (target * 60) * 100) + "%";
+  document.querySelector(".bar .target").style.display = target === 35 ? "" : "none";
+  const left = S.takes.filter(t => !t.kept).length;
+  $("total-note").textContent = left === 0
+    ? "All takes recorded. Tell Claude you're done."
+    : `${left} take${left === 1 ? "" : "s"} to go. Break every 10–15 min.`;
+  document.title = `say-me-tts studio — ${S.script}`;
+  $("check-btn").classList.toggle("active", sel === "check");
+  $("takes").innerHTML = "";
+  for (const t of S.takes) {
+    const b = document.createElement("button");
+    b.className = "take" + (t.kept ? " done" : "") + (t.pending ? " pending" : "") + (sel === t.index ? " active" : "");
+    const last = t.first_prompt + t.prompts.length - 1;
+    b.innerHTML = `<span class="dot"></span><span>Take ${t.index + 1}</span>
+      <span class="meta">${t.kept ? fmtMin(t.kept.dur) + " min" : t.pending ? "review" : `${t.first_prompt}–${last}`}</span>`;
+    b.onclick = () => select(t.index);
+    $("takes").appendChild(b);
+  }
+}
+
+function lines() {
+  if (sel === "check") return CHECK_TEXT.map((p, i) => ({ n: "", p }));
+  const t = S.takes[sel];
+  return t.prompts.map((p, i) => ({ n: t.first_prompt + i, p }));
+}
+
+function renderPrompter() {
+  const el = $("prompter");
+  let hint;
+  if (sel === "check") {
+    hint = "Mic check: read these at your normal volume, from the distance you'll record at. About 12 seconds is plenty.";
+  } else {
+    const t = S.takes[sel];
+    hint = `Take ${t.index + 1} of ${S.takes.length}. Read every line in one go — this becomes one WAV.` +
+      (t.kept ? " Already kept; recording again replaces it only if you press Keep." : "");
+  }
+  el.innerHTML = `<div class="hint">${hint}</div>`;
+  lines().forEach((l, i) => {
+    const d = document.createElement("div");
+    d.className = "line" + (i === cur ? " cur" : i < cur ? " past" : "");
+    d.innerHTML = `<span class="n">${l.n}</span><span></span>`;
+    d.lastChild.textContent = l.p;
+    d.onclick = () => { cur = i; renderPrompter(); };
+    el.appendChild(d);
+  });
+  const c = el.querySelectorAll(".line")[cur];
+  if (c) c.scrollIntoView({ block: "center" });
+}
+
+function renderFooter() {
+  const r = S.recording;
+  const on = !!r;
+  $("rec-btn").classList.toggle("on", on);
+  $("rec-label").textContent = on ? "Stop" : (sel === "check" ? "Start mic check" : "Record");
+  $("rec-btn").disabled = busy || (!!review && !on) || (S.recording && S.recording.target !== String(sel));
+  $("timer").classList.toggle("live", on);
+  if (!on) $("timer").textContent = review?.summary ? fmtClock(review.summary.dur) : "0:00";
+  $("review").classList.toggle("hidden", !review);
+  $("keys").classList.toggle("hidden", !!review);
+  // tabs and take switching are locked while recording
+  document.querySelectorAll(".take, #check-btn, .tabs button").forEach(b => b.disabled = on);
+}
+
+function showReview(target, summary) {
+  review = { target, summary };
+  if (!summary) {
+    $("stats").innerHTML = ""; $("msgs").innerHTML = `<span class="error">Nothing was recorded.</span>`;
+  } else {
+    $("stats").innerHTML =
+      `<div><span>peak</span> ${summary.peak_db.toFixed(1)} dB</div>` +
+      `<div><span>floor</span> ${summary.floor_db.toFixed(1)} dB</div>` +
+      `<div><span>range</span> ${summary.snr.toFixed(0)} dB</div>`;
+    const m = summary.messages.map(x => `<div class="${x.severity}">${x.severity === "error" ? "✗" : "!"} ${x.text}</div>`).join("");
+    const short = target !== "check" && summary.dur < 5;
+    $("msgs").innerHTML = (short ? `<div class="error">✗ under 5 seconds — not a usable take.</div>` : "") +
+      (m || `<div class="good">✓ levels look good</div>`);
+  }
+  const isCheck = target === "check";
+  $("player").src = isCheck ? `/audio/check?t=${Date.now()}` : `/audio/pending/${target}?t=${Date.now()}`;
+  $("keep-btn").innerHTML = isCheck ? "Done <kbd>K</kbd>" : "Keep <kbd>K</kbd>";
+  $("redo-btn").innerHTML = isCheck ? "Again <kbd>X</kbd>" : "Redo <kbd>X</kbd>";
+  $("keep-btn").disabled = !isCheck && (!summary || summary.dur < 5);
+  renderFooter();
+}
+
+function select(target) {
+  if (S.recording) return;
+  sel = target; cur = 0;
+  review = null;
+  const t = target === "check" ? null : S.takes[target];
+  if (t && t.pending) showReview(String(target), t.pending);
+  renderSidebar(); renderPrompter(); renderFooter();
+}
+
+// ---------------------------------------------------------------- actions
+async function toggleRecord() {
+  if (busy) return;
+  busy = true;
+  try {
+    if (S.recording) {
+      const res = await api("/api/stop", {});
+      await refresh();
+      showReview(res.target, res.summary);
+    } else if (!review) {
+      await api("/api/record", { target: String(sel), device: $("device").value });
+      cur = 0; await refresh();
+    }
+  } catch (e) { toast(e.message); await refresh(); }
+  busy = false; renderFooter();
+}
+
+async function keepTake() {
+  if (!review || $("keep-btn").disabled) return;
+  if (review.target !== "check") {
+    try { await api("/api/keep", { take: Number(review.target) }); } catch (e) { return toast(e.message); }
+  }
+  const wasCheck = review.target === "check";
+  review = null; $("player").pause();
+  await refresh();
+  const next = S.takes.find(t => !t.kept);
+  if (next) select(next.index);
+  else if (wasCheck) select(0);
+}
+
+async function redoTake() {
+  if (!review) return;
+  if (review.target !== "check") {
+    try { await api("/api/discard", { take: Number(review.target) }); } catch (e) { return toast(e.message); }
+  }
+  review = null; $("player").pause(); cur = 0;
+  await refresh();
+}
+
+function move(d) {
+  const n = lines().length;
+  cur = Math.max(0, Math.min(n - 1, cur + d));
+  renderPrompter();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT" || e.metaKey || e.ctrlKey) return;
+  const k = e.key.toLowerCase();
+  if (!$("view-record").classList.contains("hidden")) {
+    if (k === "r") { e.preventDefault(); toggleRecord(); }
+    else if (k === " " || k === "arrowdown") { e.preventDefault(); move(1); }
+    else if (k === "arrowup") { e.preventDefault(); move(-1); }
+    else if (review && k === "k") { e.preventDefault(); keepTake(); }
+    if (review && k === "x") { e.preventDefault(); redoTake(); }
+  }
+});
+$("rec-btn").onclick = toggleRecord;
+$("keep-btn").onclick = keepTake;
+$("redo-btn").onclick = redoTake;
+$("check-btn").onclick = () => select("check");
+
+// ---------------------------------------------------------------- tabs + pipeline
+function tab(name) {
+  $("tab-record").classList.toggle("active", name === "record");
+  $("tab-pipeline").classList.toggle("active", name === "pipeline");
+  $("view-record").classList.toggle("hidden", name !== "record");
+  $("view-pipeline").classList.toggle("hidden", name !== "pipeline");
+  $("footer").classList.toggle("hidden", name !== "record");
+  if (name === "pipeline") pollLog();
+}
+$("tab-record").onclick = () => tab("record");
+$("tab-pipeline").onclick = () => tab("pipeline");
+
+async function runStep(step) {
+  try { await api("/api/run", { step }); pollLog(); } catch (e) { toast(e.message); }
+}
+$("run-prepare").onclick = () => runStep("prepare");
+$("run-validate").onclick = () => runStep("validate");
+
+async function pollLog() {
+  clearTimeout(pollLog.h);
+  const j = await api("/api/log");
+  const el = $("log");
+  const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 20;
+  el.textContent = j.log.length ? j.log.join("\n") : "No job run yet.";
+  if (atBottom) el.scrollTop = el.scrollHeight;
+  const running = j.name && j.code === null;
+  $("run-prepare").disabled = $("run-validate").disabled = running;
+  $("job-status").textContent = running ? `${j.name} running…` :
+    j.name ? `${j.name} ${j.code === 0 ? "finished" : "failed (code " + j.code + ")"}` : "";
+  if (running) pollLog.h = setTimeout(pollLog, 700);
+}
+
+// ---------------------------------------------------------------- devices + live meter
+let meterStream = null;
+// Mics are tracked by NAME. ffmpeg's numeric indices shift when a device (like an iPhone
+// Continuity mic) comes and goes, so an index can silently point at a different mic.
+async function loadDevices() {
+  const devs = await api("/api/devices");
+  const saved = localStorage.getItem("deviceName");
+  const prev = $("device").value;
+  const names = devs.map(d => d.name);
+  // keep the chosen mic listed even while it's missing, so nothing silently swaps
+  if (saved && !names.includes(saved)) names.unshift(saved);
+  $("device").innerHTML = names.map(n =>
+    `<option value="${n.replace(/"/g, "&quot;")}">${n}${devs.some(d => d.name === n) ? "" : " — not connected"}</option>`).join("");
+  const hasTakes = S && S.takes.some(t => t.kept);
+  if (!saved && hasTakes) {
+    // Don't guess which mic existing takes used; make the user say so.
+    $("device").insertAdjacentHTML("afterbegin", `<option value="">— pick the mic your takes used —</option>`);
+    $("device").value = "";
+  } else {
+    $("device").value = saved || names.find(n => /macbook/i.test(n)) || names[0] || "";
+    if (!saved && $("device").value) localStorage.setItem("deviceName", $("device").value);
+  }
+  const missing = saved && !devs.some(d => d.name === saved);
+  $("device").style.borderColor = missing ? "var(--rec)" : "";
+  if (missing && !loadDevices.warned) {
+    loadDevices.warned = true;
+    toast(`${saved} isn't connected. Wake/unlock it nearby and press ↻. Avoid switching mics mid-dataset.`);
+  }
+  if (!missing) loadDevices.warned = false;
+  if ($("device").value !== prev) startMeter();
+}
+$("device").onchange = () => {
+  const n = $("device").value;
+  if (localStorage.getItem("deviceName") && S && S.takes.some(t => t.kept) && !confirm(
+      `Switch to "${n}"? Your kept takes were recorded on another mic, and mixing mics ` +
+      `teaches the model an average of two voices. Only switch if you'll re-record everything.`)) {
+    $("device").value = localStorage.getItem("deviceName"); return;
+  }
+  localStorage.setItem("deviceName", n); loadDevices.warned = false; loadDevices(); startMeter();
+};
+$("refresh-devices").onclick = () => loadDevices();
+setInterval(() => { if (!S?.recording) loadDevices().catch(() => {}); }, 5000);
+
+async function startMeter() {
+  // The meter is a visual guide only; ffmpeg does the actual capture. Processing is
+  // switched off so the browser's AGC doesn't make levels look better than they are.
+  try {
+    if (meterStream) meterStream.getTracks().forEach(t => t.stop());
+    let constraints = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+    meterStream = await navigator.mediaDevices.getUserMedia({ audio: constraints });
+    const name = $("device").selectedOptions[0]?.textContent || "";
+    const match = (await navigator.mediaDevices.enumerateDevices())
+      .find(d => d.kind === "audioinput" && d.label && (d.label.includes(name) || name.includes(d.label)));
+    if (match) {
+      meterStream.getTracks().forEach(t => t.stop());
+      meterStream = await navigator.mediaDevices.getUserMedia({ audio: { ...constraints, deviceId: { exact: match.deviceId } } });
+    }
+    const ctx = startMeter.ctx || (startMeter.ctx = new AudioContext());
+    if (ctx.state === "suspended") document.addEventListener("click", () => ctx.resume(), { once: true });
+    const an = ctx.createAnalyser(); an.fftSize = 2048;
+    ctx.createMediaStreamSource(meterStream).connect(an);
+    const buf = new Float32Array(an.fftSize);
+    let hold = -60, holdT = 0;
+    const id = (startMeter.id = (startMeter.id || 0) + 1);
+    (function tick() {
+      if (id !== startMeter.id) return;
+      an.getFloatTimeDomainData(buf);
+      let pk = 0; for (const v of buf) pk = Math.max(pk, Math.abs(v));
+      const db = 20 * Math.log10(pk + 1e-9);
+      const pct = Math.max(0, Math.min(100, (db + 48) / 48 * 100)); // -48..0 dBFS
+      const fill = $("meter-fill");
+      fill.style.width = pct + "%";
+      fill.style.background = db > -1 ? "var(--rec)" : db > -6 ? "var(--warn)" : "var(--ok)";
+      const now = performance.now();
+      if (db > hold || now - holdT > 1500) { hold = db; holdT = now; }
+      $("meter-peak").style.left = Math.max(0, Math.min(99, (hold + 48) / 48 * 100)) + "%";
+      $("meter-db").textContent = hold > -60 ? hold.toFixed(1) + " dB" : "—";
+      requestAnimationFrame(tick);
+    })();
+  } catch (e) {
+    $("meter-db").textContent = "no meter";
+  }
+}
+
+// timer while recording
+setInterval(() => {
+  if (S?.recording) {
+    S.recording.elapsed += 0.25;
+    $("timer").textContent = fmtClock(S.recording.elapsed);
+  }
+}, 250);
+
+refresh().then(loadDevices).catch(e => toast(e.message));
+</script>
+</body>
+</html>

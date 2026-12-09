@@ -1,0 +1,4 @@
+#!/bin/sh
+# Speak text in your own voice. See scripts/speak.py.
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+exec "$ROOT/.venv/bin/python" "$ROOT/scripts/speak.py" "$@"

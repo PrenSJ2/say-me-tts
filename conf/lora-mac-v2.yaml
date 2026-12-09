@@ -1,0 +1,57 @@
+# VoxCPM2 LoRA — Apple Silicon (M2 Max, 32 GB unified memory) via PyTorch MPS
+#
+# VoxCPM's Accelerator picks MPS automatically when there's no CUDA. Its autocast is
+# hard-wired to "cuda", so on a Mac it trains in fp32: slower and hungrier than bf16 on
+# the PC, but the GPU can address ~21-24 GB of the 32 GB here, more than the RX 7800 XT.
+#
+# Run from the project root:
+#   .venv/bin/python VoxCPM/scripts/train_voxcpm_finetune.py --config_path conf/lora-mac.yaml
+#
+# If it runs out of memory, same ladder as the 16 GB config: max_batch_tokens 4096 -> 3072,
+# then fall back to conf/lora-v15.yaml (0.8B).
+
+pretrained_path: models/VoxCPM2          # huggingface-cli download openbmb/VoxCPM2
+train_manifest: data/train.jsonl
+val_manifest: data/val.jsonl
+
+sample_rate: 16000                       # AudioVAE encodes at 16k...
+out_sample_rate: 48000                   # ...decoder emits 48k. Leave both alone.
+
+# --- memory-constrained batching -------------------------------------------------
+batch_size: 1
+grad_accum_steps: 16                     # effective batch = 1 x 16 = 16
+max_batch_tokens: 4096                   # halved from stock 8192
+num_workers: 0                           # macOS spawns workers; 0 avoids re-importing torch per worker
+
+# --- schedule ---------------------------------------------------------------------
+# Dataset v2: set 1 (87 distinct sentences, read ~4x each) + set 2 (240 unique), with
+# fixed clip endings. In lora-mac-long the voice settled between ~6 and ~12 epochs
+# before word errors rose. 400 steps covers ~12-15 epochs of the bigger set; checkpoint
+# every 40 steps and pick by ear + score_renders.py.
+num_iters: 400
+max_steps: 400
+warmup_steps: 25
+
+log_interval: 10
+valid_interval: 40
+save_interval: 40                        # deliberately frequent — early checkpoints often win
+
+learning_rate: 1.0e-4                    # LoRA rate. Full SFT would be 1.0e-5.
+weight_decay: 0.01
+max_grad_norm: 1.0                       # trainer default is 0.0 = DISABLED; upstream sets 1.0
+
+
+save_path: checkpoints/lora-mac-v2
+tensorboard: checkpoints/lora-mac-v2/logs
+
+lambdas:
+  loss/diff: 1.0
+  loss/stop: 1.0
+
+lora:
+  enable_lm: true
+  enable_dit: true
+  enable_proj: false
+  r: 32                                  # docs: 32 for speaker cloning, 64 for style/language
+  alpha: 32                              # 1:1 with rank, matching upstream conf/voxcpm_v2
+  dropout: 0.0
