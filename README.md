@@ -123,6 +123,16 @@ Times come from Whisper, matched back to the words you wrote and snapped to the 
 in the audio, so they're accurate to about a tenth of a second. If Whisper can't hear a word,
 it's placed between its neighbours; `words_matched` says how many words were heard directly.
 
+### Other servers
+
+`say-me` starts ZONOS3's MLX server (Apple Silicon) by default. To use another ZONOS3 server,
+such as the CPU server on Linux (`servers/ggml` in ZONOS3), set `SAY_SERVE` to the command that
+starts it; `say-me` adds `--port`:
+
+```sh
+SAY_SERVE="zonos3-server models/zonos3/gguf/backbone-ptq.gguf" say-me "Hello from Linux."
+```
+
 Other options:
 - `--seed 42`: repeatable output (each run otherwise varies)
 - `--raw`: skip the finishing: pause tightening, levelling (and, for VoxCPM, the EQ)
