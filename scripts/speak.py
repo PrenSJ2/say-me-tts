@@ -16,6 +16,10 @@ Two engines:
 The voice is a directory: $SAY_VOICE, or voices/me in this repo. A repo that wraps this one
 sets SAY_VOICE (and SAY_NAME, the command name used in messages and file names).
 
+SAY_SERVE names another ZONOS3 server to start, as a command that takes --port: on Linux, the
+CPU server, e.g. SAY_SERVE="zonos3-server /models/gguf/backbone-ptq.gguf". Without it, the MLX
+server this repo installs (Apple Silicon).
+
 Long text is split into sentence groups and generated one at a time, then joined with
 short pauses; a blank line (new paragraph) always starts a new group.
 
@@ -31,6 +35,8 @@ import io
 import json
 import os
 import re
+import shlex
+import shutil
 import signal
 import subprocess
 import sys
@@ -80,6 +86,7 @@ ZONOS_MODELS = ROOT / "models" / "zonos3" / "gguf"
 ZONOS_PORT = int(os.environ.get("SAY_PORT", "19190"))
 ZONOS_URL = f"http://127.0.0.1:{ZONOS_PORT}"
 ZONOS_LOG = ROOT / ".cache" / "zonos3-server.log"
+SERVE = shlex.split(os.environ.get("SAY_SERVE", ""))
 
 WHISPER_MODEL = "small.en"
 
@@ -232,16 +239,21 @@ class ZonosEngine:
             return False
 
     def _start(self):
-        serve = ZONOS_DIR / "servers" / "mlx" / "scripts" / "serve.sh"
-        if not serve.exists() or not (ZONOS_MODELS / "backbone-ptq.gguf").exists():
-            sys.exit("The ZONOS3 voice isn't installed. Run ./install.sh")
-        if self.cfg.get("controls") and not (ZONOS_MODELS / "steer.gguf").exists():
-            sys.exit("The voice needs models/zonos3/gguf/steer.gguf (added 2026-11-14). Run ./install.sh")
+        env = dict(os.environ)
+        if SERVE:
+            cmd = SERVE
+        else:
+            serve = ZONOS_DIR / "servers" / "mlx" / "scripts" / "serve.sh"
+            if not serve.exists() or not (ZONOS_MODELS / "backbone-ptq.gguf").exists():
+                sys.exit("The ZONOS3 voice isn't installed. Run ./install.sh")
+            if self.cfg.get("controls") and not (ZONOS_MODELS / "steer.gguf").exists():
+                sys.exit("The voice needs models/zonos3/gguf/steer.gguf (added 2026-11-14). Run ./install.sh")
+            cmd = [str(serve)]
+            env["MODELS_DIR"] = str(ZONOS_MODELS)
+            env["PATH"] = f"{Path.home() / '.local' / 'bin'}:/opt/homebrew/bin:{env.get('PATH', '')}"  # uv
         log("Starting the voice server...")
         ZONOS_LOG.parent.mkdir(parents=True, exist_ok=True)
-        env = dict(os.environ, MODELS_DIR=str(ZONOS_MODELS))
-        env["PATH"] = f"{Path.home() / '.local' / 'bin'}:/opt/homebrew/bin:{env.get('PATH', '')}"  # uv
-        self.proc = subprocess.Popen([str(serve), "--port", str(ZONOS_PORT)], env=env,
+        self.proc = subprocess.Popen([*cmd, "--port", str(ZONOS_PORT)], env=env,
                                      stdout=open(ZONOS_LOG, "w"), stderr=subprocess.STDOUT,
                                      start_new_session=True)
         deadline = time.time() + 180
@@ -286,7 +298,8 @@ class ZonosEngine:
 
 def stop_server():
     """Stop a server left running with --keep-server."""
-    r = subprocess.run(["pkill", "-f", f"zonos3_mlx.*--port {ZONOS_PORT}"])
+    name = Path(SERVE[0]).name if SERVE else "zonos3_mlx"
+    r = subprocess.run(["pkill", "-f", f"{name}.*--port {ZONOS_PORT}"])
     log("Stopped the voice server." if r.returncode == 0 else "No voice server was running.")
 
 
@@ -486,7 +499,7 @@ def main():
                 log(f"  {s['start']:7.2f} - {s['end']:7.2f}  {s['text']}")
         if args.json:
             print(json.dumps(timing, ensure_ascii=False))
-    if not args.no_play:
+    if not args.no_play and shutil.which("afplay"):  # macOS's player; elsewhere just save
         subprocess.run(["afplay", str(out)])
 
 
