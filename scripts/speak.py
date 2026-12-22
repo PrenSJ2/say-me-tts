@@ -85,7 +85,7 @@ ZONOS_DIR = ROOT / "ZONOS3"
 ZONOS_MODELS = ROOT / "models" / "zonos3" / "gguf"
 ZONOS_PORT = int(os.environ.get("SAY_PORT", "19190"))
 ZONOS_URL = f"http://127.0.0.1:{ZONOS_PORT}"
-ZONOS_LOG = ROOT / ".cache" / "zonos3-server.log"
+ZONOS_LOG = Path(os.environ.get("SAY_LOG") or ROOT / ".cache" / "zonos3-server.log")
 SERVE = shlex.split(os.environ.get("SAY_SERVE", ""))
 
 WHISPER_MODEL = "small.en"

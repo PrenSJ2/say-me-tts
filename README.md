@@ -133,6 +133,9 @@ starts it; `say-me` adds `--port`:
 SAY_SERVE="zonos3-server models/zonos3/gguf/backbone-ptq.gguf" say-me "Hello from Linux."
 ```
 
+The server's log goes to `.cache/zonos3-server.log` here, or wherever `SAY_LOG` points (for an install
+directory the user can't write to).
+
 Other options:
 - `--seed 42`: repeatable output (each run otherwise varies)
 - `--raw`: skip the finishing: pause tightening, levelling (and, for VoxCPM, the EQ)
