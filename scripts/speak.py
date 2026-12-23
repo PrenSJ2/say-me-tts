@@ -483,8 +483,12 @@ def main():
     else:
         with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
             sf.write(tmp.name, audio, sr, subtype="FLOAT")
+            # Padded to 4 s with silence, then cut back: ffmpeg 5.1's loudnorm (Debian 12's) leaves a clip
+            # under 3 s about 13 LU short of the target, so one short line came out -33 LUFS among -20s.
+            # Silence sits under loudness gating, so the padding doesn't change what loudnorm measures.
+            finish = f"apad=whole_dur=4,{engine.finish},atrim=end={len(audio) / sr}"  # end= in seconds: loudnorm resamples
             subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", tmp.name,
-                            "-af", engine.finish, "-ar", str(sr), "-c:a", "pcm_s24le", str(out)], check=True)
+                            "-af", finish, "-ar", str(sr), "-c:a", "pcm_s24le", str(out)], check=True)
     log(f"Saved {out}  ({len(audio) / sr:.1f}s)")
 
     if args.timestamps or args.json:
